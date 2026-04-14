@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoRent - Аренда автомобилей</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://code.jivosite.com/widget/KK1oZguoGS" async></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="#" class="logo">
+                    <i class="fas fa-car"></i>
+                    <span>AutoRent</span>
+                </a>
+                
+                <nav class="nav">
+                    <a href="#home" class="nav-link active" data-i18n="home">Главная</a>
+                    <a href="#catalog" class="nav-link" data-i18n="catalog">Каталог</a>
+                    <a href="#about" class="nav-link" data-i18n="about">О нас</a>
+                    <a href="#services" class="nav-link" data-i18n="services">Услуги</a>
+                    <a href="#contacts" class="nav-link" data-i18n="contacts">Контакты</a>
+                </nav>
+                
+                <div class="header-actions-top">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Тема">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    
+                    <!-- Language Switcher -->
+                    <div class="lang-switcher">
+                        <button class="lang-btn active" data-lang="ru" onclick="setLanguage('ru')">RU</button>
+                        <button class="lang-btn" data-lang="kg" onclick="setLanguage('kg')">KG</button>
+                        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+                    </div>
+                </div>
+                
+                <div class="header-actions" id="headerActions">
+                    <button class="btn btn-outline" onclick="openModal('login')">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span data-i18n="login">Войти</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="openModal('register')">
+                        <i class="fas fa-user-plus"></i>
+                        <span data-i18n="register">Зарегистрироваться</span>
+                    </button>
+                </div>
+                
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span class="user-name" id="userName"></span>
+                    <button class="btn btn-outline" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Выйти</span>
+                    </button>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars" id="menuIcon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <nav class="mobile-nav">
+            <a href="#home" class="mobile-nav-link" onclick="toggleMobileMenu()">Главная</a>
+            <a href="#catalog" class="mobile-nav-link" onclick="toggleMobileMenu()">Каталог</a>
+            <a href="#about" class="mobile-nav-link" onclick="toggleMobileMenu()">О нас</a>
+            <a href="#services" class="mobile-nav-link" onclick="toggleMobileMenu()">Услуги</a>
+            <a href="#contacts" class="mobile-nav-link" onclick="toggleMobileMenu()">Контакты</a>
+        </nav>
+        <div class="mobile-actions" id="mobileActions">
+            <button class="btn btn-outline w-100" onclick="openModal('login'); toggleMobileMenu();">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Войти</span>
+            </button>
+            <button class="btn btn-primary w-100" onclick="openModal('register'); toggleMobileMenu();">
+                <i class="fas fa-user-plus"></i>
+                <span>Зарегистрироваться</span>
+            </button>
+        </div>
+        <div class="mobile-user-menu" id="mobileUserMenu" style="display: none;">
+            <span class="mobile-user-name" id="mobileUserName"></span>
+            <button class="btn btn-outline w-100" onclick="logout(); toggleMobileMenu();">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title" data-i18n="heroTitle">Аренда автомобилей <span>в Оше</span></h1>
+                <p class="hero-subtitle" data-i18n="heroSubtitle">Более 500 автомобилей в парке. Выгодные цены и круглосуточная поддержка для вашего комфорта</p>
+                <div class="hero-cta">
+                    <a href="#catalog" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search"></i>
+                        <span data-i18n="searchCar">Подобрать авто</span>
+                    </a>
+                    <a href="#about" class="btn btn-outline btn-lg">
+                        <i class="fas fa-play-circle"></i>
+                        <span data-i18n="learnMore">Узнать больше</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search & Filter Section -->
+    <section class="search-section" id="catalog">
+        <div class="container">
+            <div class="search-box">
+                <h2 class="section-title" data-i18n="search">Поиск автомобиля</h2>
+                <div class="search-filters">
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-search"></i>
+                            <span data-i18n="search">Поиск</span>
+                        </label>
+                        <input type="text" class="filter-input" id="searchInput" placeholder="Марка, модель...">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-car-side"></i>
+                            <span data-i18n="carType">Тип авто</span>
+                        </label>
+                        <select class="filter-select" id="typeFilter">
+                            <option value="" data-i18n="allTypes">Все типы</option>
+                            <option value="sedan" data-i18n="sedan">Седан</option>
+                            <option value="suv" data-i18n="suv">Внедорожник</option>
+                            <option value="truck" data-i18n="truck">Грузовик</option>
+                            <option value="minivan" data-i18n="minivan">Минивэн</option>
+                            <option value="hatchback" data-i18n="hatchback">Хэтчбек</option>
+                            <option value="pickup" data-i18n="pickup">Пикап</option>
+                            <option value="bus" data-i18n="bus">Автобус</option>
+                            <option value="coupe" data-i18n="coupe">Купе</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span data-i18n="city">Город</span>
+                        </label>
+                        <select class="filter-select" id="cityFilter">
+                            <option value="" data-i18n="allCities">Все города</option>
+                            <option value="osh" data-i18n="osh">Ош</option>
+                            <option value="bishkek" data-i18n="bishkek">Бишкек</option>
+                            <option value="jalalabad" data-i18n="jalalabad">Джалал-Абад</option>
+                            <option value="karakol" data-i18n="karakol">Каракол</option>
+                            <option value="naryn" data-i18n="naryn">Нарын</option>
+                            <option value="talas" data-i18n="talas">Талас</option>
+                            <option value="batken" data-i18n="batken">Баткен</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-gas-pump"></i>
+                            <span data-i18n="fuel">Топливо</span>
+                        </label>
+                        <select class="filter-select" id="fuelFilter">
+                            <option value="" data-i18n="allFuels">Все типы</option>
+                            <option value="petrol" data-i18n="petrol">Бензин</option>
+                            <option value="diesel" data-i18n="diesel">Дизель</option>
+                            <option value="gas" data-i18n="gas">Газ</option>
+                            <option value="electric" data-i18n="electric">Электро</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-cogs"></i>
+                            <span data-i18n="transmission">КПП</span>
+                        </label>
+                        <select class="filter-select" id="transmissionFilter">
+                            <option value="" data-i18n="allTransmissions">Все типы</option>
+                            <option value="manual" data-i18n="manual">Механика</option>
+                            <option value="automatic" data-i18n="automatic">Автомат</option>
+                        </select>
+                    </div>
+                    <div class="filter-group filter-actions">
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">
+                            <i class="fas fa-filter"></i>
+                            <span data-i18n="apply">Применить</span>
+                        </button>
+                        <button class="btn btn-outline w-100" onclick="resetFilters()">
+                            <i class="fas fa-undo"></i>
+                            <span data-i18n="reset">Сбросить</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cars Catalog -->
+    <section class="catalog-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Наш автопарк</h2>
+                <p class="section-subtitle">Выберите идеальный автомобиль для вашей поездки</p>
+            </div>
+            
+            <div class="cars-grid" id="carsGrid">
+                <!-- Cars will be loaded here via API -->
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Загрузка автомобилей...</p>
+            </div>
+            
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-car-crash"></i>
+                <p>Автомобили не найдены</p>
+                <button class="btn btn-outline" onclick="resetFilters()">Сбросить фильтры</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-content">
+                    <h2 class="section-title">Почему выбирают AutoRent</h2>
+                    <p class="about-text">Мы предоставляем услуги аренды автомобилей уже более 10 лет. Наш автопарк насчитывает более 500 автомобилей различных типов — от седанов до грузовиков.</p>
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Страхование включено</h4>
+                                <p>Полное КАСКО и ОСАГО во всех тарифах</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Поддержка 24/7</h4>
+                                <p>Круглосуточная помощь на дороге</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Удобная выдача</h4>
+                                <p>Точки выдачи по всему Кыргызстану</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-gas-pump"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Полный бак</h4>
+                                <p>Каждый автомобиль с полным баком</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600" alt="Автомобиль">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section" id="services">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Наши услуги</h2>
+                <p class="section-subtitle">Комплексные решения для ваших поездок</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <h3>Краткосрочная аренда</h3>
+                    <p>Аренда от 1 дня с выгодными тарифами и гибкими условиями</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>Долгосрочная аренда</h3>
+                    <p>Специальные цены при аренде от 30 дней</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <h3>Трансфер</h3>
+                    <p>Встреча в аэропорту и доставка до отеля</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3>Корпоративная аренда</h3>
+                    <p>Индивидуальные условия для бизнеса</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">500<span>+</span></div>
+                    <div class="stat-label">Автомобилей</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">7<span>+</span></div>
+                    <div class="stat-label">Городов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">10<span> лет</span></div>
+                    <div class="stat-label">На рынке</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50<span>k+</span></div>
+                    <div class="stat-label">Довольных клиентов</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacts Section -->
+    <section class="contacts-section" id="contacts">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Контакты</h2>
+                <p class="section-subtitle">Свяжитесь с нами удобным способом</p>
+            </div>
+            <div class="contacts-grid">
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <h3>Телефон</h3>
+                    <p>+996 (774) 953-047</p>
+                    <p>Круглосуточно</p>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3>Email</h3>
+                    <p>meerimaiarapova@gmail.kg</p>
+                    <p>support@autorent.kg</p>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Адрес</h3>
+                    <p>г. Ош, ул. Курманжан Датка, 230</p>
+                    <p>Ежедневно 9:00-21:00</p>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                    <h3>Мессенджеры</h3>
+                    <p>WhatsApp, Telegram</p>
+                    <p>+996 (772) 023-578</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <i class="fas fa-car"></i>
+                        <span>AutoRent</span>
+                    </a>
+                    <p>Профессиональная аренда автомобилей с 2014 года</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Навигация</h4>
+                    <ul>
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#catalog">Каталог</a></li>
+                        <li><a href="#about">О нас</a></li>
+                        <li><a href="#services">Услуги</a></li>
+                        <li><a href="#contacts">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Услуги</h4>
+                    <ul>
+                        <li><a href="#">Краткосрочная аренда</a></li>
+                        <li><a href="#">Долгосрочная аренда</a></li>
+                        <li><a href="#">Трансфер</a></li>
+                        <li><a href="#">Корпоративная аренда</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Информация</h4>
+                    <ul>
+                        <li><a href="#">Условия аренды</a></li>
+                        <li><a href="#">Страхование</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Политика конфиденциальности</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AutoRent. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Car Specifications -->
+    <div class="modal" id="specsModal">
+        <div class="modal-overlay" onclick="closeModal('specs')"></div>
+        <div class="modal-content modal-lg">
+            <button class="modal-close" onclick="closeModal('specs')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="specsTitle">Характеристики</h2>
+            </div>
+            <div class="modal-body">
+                <div class="specs-grid" id="specsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Rent -->
+    <div class="modal" id="rentModal">
+        <div class="modal-overlay" onclick="closeModal('rent')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('rent')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2 class="modal-title">Арендовать автомобиль</h2>
+            </div>
+            <div class="modal-body">
+                <div class="rent-car-info" id="rentCarInfo"></div>
+                <form class="rent-form" id="rentForm">
+                    <div class="form-group">
+                        <label class="form-label">Ваше имя</label>
+                        <input type="text" class="form-input" id="rentName" placeholder="Иван Иванов" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" class="form-input" id="rentPhone" placeholder="+996 (555) 55-55-55" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="rentEmail" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Дата начала</label>
+                            <input type="date" class="form-input" id="rentStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Дата окончания</label>
+                            <input type="date" class="form-input" id="rentEndDate" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-check"></i>
+                        <span>Подтвердить бронирование</span>
+                    </button>
+                </form>
+                <div class="qr-section" id="qrSection" style="display: none;">
+                    <div class="qr-divider">
+                        <span>или отсканируйте QR-код</span>
+                    </div>
+                    <div class="qr-code-container">
+                        <canvas id="qrCanvas"></canvas>
+                        <p class="qr-text">Отсканируйте для быстрого бронирования</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Register -->
+    <div class="modal" id="registerModal">
+        <div class="modal-overlay" onclick="closeModal('register')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('register')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2 class="modal-title">Регистрация</h2>
+                <p class="modal-subtitle">Создайте аккаунт для быстрого бронирования</p>
+            </div>
+            <div class="modal-body">
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">Имя</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" class="form-input" id="regName" placeholder="Ваше имя" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" class="form-input" id="regEmail" placeholder="email@example.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" class="form-input" id="regPhone" placeholder="+996 (555) 55-55-55" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" class="form-input" id="regPassword" placeholder="Минимум 8 символов" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Подтвердите пароль</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" class="form-input" id="regPasswordConfirm" placeholder="Повторите пароль" required>
+                        </div>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms">Я согласен с <a href="#">условиями использования</a></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Зарегистрироваться</span>
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Уже есть аккаунт? <a href="#" onclick="closeModal('register'); openModal('login'); return false;">Войти</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Login -->
+    <div class="modal" id="loginModal">
+        <div class="modal-overlay" onclick="closeModal('login')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('login')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2 class="modal-title">Вход в аккаунт</h2>
+                <p class="modal-subtitle">Введите свои данные для входа</p>
+            </div>
+            <div class="modal-body">
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Email или телефон</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" class="form-input" id="loginEmail" placeholder="Введите email или телефон" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" class="form-input" id="loginPassword" placeholder="Введите пароль" required>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="rememberMe">
+                            <label for="rememberMe">Запомнить меня</label>
+                        </div>
+                        <a href="#" class="forgot-link">Забыли пароль?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Войти</span>
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Нет аккаунта? <a href="#" onclick="closeModal('login'); openModal('register'); return false;">Зарегистрироваться</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Операция успешна</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
